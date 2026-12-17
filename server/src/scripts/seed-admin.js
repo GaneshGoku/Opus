@@ -4,6 +4,7 @@ import { adminSchema } from '../validators/auth.js';
 import { User } from '../models/User.js';
 import { connectDatabase, disconnectDatabase } from '../config/database.js';
 import { startLocalDatabase } from './local-db.js';
+import { ensureSampleSpace, seedSamples } from './sampleData.js';
 dotenv.config({ quiet: true });
 
 const credentials = adminSchema.safeParse(process.env);
@@ -24,17 +25,35 @@ if (
     await connectDatabase(uri || local.getUri('opsdesk'));
     await User.init();
     const { ADMIN_EMAIL: email, ADMIN_PASSWORD: password } = credentials.data;
-    if (await User.exists({ role: 'ADMIN' })) throw new Error();
-    await User.create({
-      email,
-      name: 'OpsDesk Administrator',
-      role: 'ADMIN',
-      passwordHash: await bcrypt.hash(password, 12),
-    });
-    console.log('Administrator created.');
+    const demo = process.argv.includes('--demo');
+    if (demo) await ensureSampleSpace(email);
+    let admin = await User.findOne({ role: 'ADMIN' }).select('+passwordHash');
+    if (admin) {
+      if (
+        !demo ||
+        admin.email !== email ||
+        !admin.isActive ||
+        !(await bcrypt.compare(password, admin.passwordHash))
+      )
+        throw new Error();
+    } else {
+      admin = await User.create({
+        email,
+        name: 'OpsDesk Administrator',
+        role: 'ADMIN',
+        passwordHash: await bcrypt.hash(password, 12),
+      });
+      console.log('Administrator created.');
+    }
+    if (demo) {
+      await seedSamples(admin);
+      console.log(
+        'Added 3 fictional members, 5 services and 20 incident reports with history.',
+      );
+    }
   } catch {
     console.error(
-      'Could not create administrator. Check connectivity, existing administrators and duplicate email.',
+      'Seed failed. Check connectivity, matching admin credentials, email conflicts and existing demo data. No records were deleted.',
     );
     process.exitCode = 1;
   } finally {

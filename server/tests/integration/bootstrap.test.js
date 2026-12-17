@@ -40,6 +40,25 @@ it('bootstraps one administrator in isolation and refuses a second run', async (
     const users = await agent.get('/api/v1/users').expect(200);
     expect(users.body.data).toHaveLength(1);
     expect(users.body.data[0].role).toBe('ADMIN');
+    const demo = () =>
+      run(process.execPath, [fileURLToPath(script), '--demo'], { env });
+    await expect(demo()).rejects.toMatchObject({ code: 1 });
+    env.NODE_ENV = 'development';
+    await demo();
+    await expect(demo()).rejects.toMatchObject({ code: 1 });
+    expect(
+      (await agent.get('/api/v1/users').expect(200)).body.data,
+    ).toHaveLength(4);
+    expect(
+      (await agent.get('/api/v1/services').expect(200)).body.data,
+    ).toHaveLength(5);
+    const { body } = await agent.get('/api/v1/dashboard/summary').expect(200);
+    expect(body.data).toMatchObject({
+      total: 20,
+      active: 8,
+      critical: 2,
+      resolved: 12,
+    });
   } finally {
     await disconnectDatabase();
     await mongo.stop();
