@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { withIncidentCounts } from './analytics.js';
 import { User } from '../models/User.js';
 import { HttpError } from '../middleware/errors.js';
 
@@ -26,7 +27,10 @@ export async function authenticate({ email, password }) {
 export async function listUsers(assignable) {
   if (assignable)
     return User.find({ isActive: true }, 'name').sort({ name: 1, _id: 1 });
-  return User.find({}, 'name email role isActive').sort({ name: 1, _id: 1 });
+  const users = await User.find({}, 'name email role isActive')
+    .sort({ name: 1, _id: 1 })
+    .lean();
+  return withIncidentCounts(users, 'assignedTo');
 }
 
 export async function getUser(id) {

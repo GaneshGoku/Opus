@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { environments } from '../constants/incidents.js';
+import { environments } from '../../../shared/incidents.js';
 const schema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 100 },

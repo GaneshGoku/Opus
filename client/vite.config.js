@@ -9,6 +9,7 @@ export default defineConfig({
     strictPort: true,
     fs: {
       allow: [
+        resolve(import.meta.dirname, '../shared'),
         import.meta.dirname,
         resolve(import.meta.dirname, '../node_modules'),
       ],

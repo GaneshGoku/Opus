@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireAdmin, requireUser } from '../middleware/auth.js';
-import { services, incidents } from '../controllers/operations.js';
+import { services, incidents, dashboard } from '../controllers/operations.js';
 import * as schema from '../validators/operations.js';
 
 const validate =
@@ -12,7 +12,12 @@ const validate =
 
 export function operationRoutes(config) {
   const router = Router();
-  router.use(['/services', '/incidents'], requireUser(config));
+  router.use(['/services', '/incidents', '/dashboard'], requireUser(config));
+  router.get(
+    '/dashboard/summary',
+    validate(schema.dashboard, 'query'),
+    dashboard,
+  );
   router.param('id', (req, res, next, id) => {
     schema.params.parse({ id });
     next();

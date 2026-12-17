@@ -1,4 +1,5 @@
 import { Service } from '../models/Service.js';
+import { withIncidentCounts } from './analytics.js';
 import { User } from '../models/User.js';
 import { HttpError } from '../middleware/errors.js';
 
@@ -10,11 +11,13 @@ export async function checkService(id, session = null) {
   if (!(await Service.exists({ _id: id, isArchived: false }).session(session)))
     throw new HttpError(400, 'Select an active service');
 }
-export function listServices() {
-  return Service.find({ isArchived: false })
+export async function listServices() {
+  const records = await Service.find({ isArchived: false })
     .sort({ name: 1, _id: 1 })
     .populate('owner', 'name')
-    .select('-__v');
+    .select('-__v')
+    .lean();
+  return withIncidentCounts(records, 'service');
 }
 async function activeService(id) {
   const service = await Service.findOne({ _id: id, isArchived: false });

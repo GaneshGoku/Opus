@@ -1,4 +1,4 @@
-import { transitions } from '../constants/incidents.js';
+import { transitions } from '../../../shared/incidents.js';
 import { HttpError } from '../middleware/errors.js';
 
 export function transition(incident, { status, resolutionSummary }, user) {

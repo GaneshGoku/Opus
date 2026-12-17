@@ -4,13 +4,16 @@ import {
   environments,
   priorities,
   statuses,
-} from '../constants/incidents.js';
+} from '../../../shared/incidents.js';
 
 const id = z
   .string()
   .regex(/^[a-f\d]{24}$/i, 'Expected a MongoDB ID')
   .toLowerCase();
 export const params = z.strictObject({ id });
+export const dashboard = z.strictObject({
+  days: z.enum(['7', '30']).default('7').transform(Number),
+});
 const environment = z.enum(environments);
 const priority = z.enum(priorities);
 const category = z.enum(categories);

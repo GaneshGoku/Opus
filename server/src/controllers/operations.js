@@ -1,4 +1,5 @@
 import * as catalog from '../services/catalog.js';
+import { summary } from '../services/analytics.js';
 import {
   listIncidents,
   readIncident,
@@ -6,6 +7,9 @@ import {
 } from '../services/incidentQueries.js';
 import { createIncident, modifyIncident } from '../services/incidentWrites.js';
 
+export async function dashboard(req, res) {
+  send(res, 'Incident summary', await summary(req.validated.days));
+}
 function send(res, message, data, status = 200) {
   res.status(status).json({ success: true, message, data });
 }

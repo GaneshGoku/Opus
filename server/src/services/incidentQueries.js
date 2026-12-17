@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { Incident } from '../models/Incident.js';
 import { Activity } from '../models/Activity.js';
-import { priorities } from '../constants/incidents.js';
+import { priorities } from '../../../shared/incidents.js';
 import { HttpError } from '../middleware/errors.js';
 
 const references = [

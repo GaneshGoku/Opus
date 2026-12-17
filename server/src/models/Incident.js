@@ -5,7 +5,7 @@ import {
   environments,
   priorities,
   statuses,
-} from '../constants/incidents.js';
+} from '../../../shared/incidents.js';
 
 const objectId = mongoose.Schema.Types.ObjectId;
 const schema = new mongoose.Schema(
