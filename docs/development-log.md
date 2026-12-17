@@ -19,3 +19,13 @@ Brought forward the login, registration and protected account screens to make au
 The first frontend test run exposed a missing @testing-library/dom dependency. Added it and verified all 38 tests across six files, lint and the production build. Checked guest routing, registration errors and responsive widths in the browser. A separate temporary Vite proxy and MongoDB test exercised session creation, logout and sign-in. No permanent test account was added to the development database.
 
 Next checkpoint is the user's genuine Code0 architecture review. Keep the database schema review and a selected incident endpoint, refactoring and tests reserved. No Code0 usage has been claimed.
+
+## Phase 4 — service and incident APIs
+
+Added Service, Incident and Activity schemas, protected routes, strict input validation, lifecycle rules, assignments, per-field history, archiving, literal search and pagination. Chose to restrict member edits to their own OPEN reports and to reserve priority changes after creation for admins. Verified a competing update returns 409. Confirmed rollback on a temporary replica set. Documented standalone write limitations in architecture.md.
+
+Fixed lint on a dynamic Supertest method call. The existing server returned 404 until restarted. After restart, health returned 200 and anonymous service and incident requests returned 401 through Vite. All 52 tests in eight files, lint and build passed. No service or incident screen is included in this backend milestone.
+
+### Code0 work reserved for Ganesh
+
+Review the architecture and the Service, Incident and Activity schemas with Code0. Check reference targets, uniqueness, lifecycle constraints and query indexes independently. For the incident API development activity, extend GET /api/v1/incidents to accept assignedTo=unassigned in addition to an ID. Work in server/src/validators/operations.js and server/src/services/incidentQueries.js. Keep invalid IDs rejected, authentication required, archived records hidden and pagination totals consistent. Verify a read leaves the database unchanged. Reserve the corresponding filter combination tests for Code0-assisted testing. Use the actual suggestions and results only in code0-experience.md. These tasks remain pending.

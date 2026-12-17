@@ -1,11 +1,13 @@
 # Verification · 17 December 2026
 
-Run `npm test` from the repository root. The latest run passed **38 tests in 6 files**. ESLint and the Vite production build also passed. npm reported zero vulnerabilities during the final dependency installation. No coverage percentage was measured.
+Run `npm test` from the repository root. The latest run passed **52 tests in 8 files**. ESLint and the Vite production build also passed. npm reported zero vulnerabilities during the final dependency installation. No coverage percentage was measured.
 
 - 10 configuration tests cover defaults, invalid settings and secret-safe errors.
 - 7 HTTP foundation tests cover availability, database disconnection, request limits, origin checks and error responses.
 - 16 authentication tests cover registration, authentication, password limits, cookies, role enforcement, deactivation and rate limits.
 - 1 bootstrap test runs the administrator script against temporary MongoDB, rejects repeated execution and production mode, then verifies admin sign-in and team access.
+- 13 service and incident tests cover access, references, uniqueness, lifecycle, history, archive visibility, filtering, sorting, concurrency and pagination.
+- 1 temporary replica-set test simulates an activity insertion failure and confirms that the incident change rolls back.
 - 4 React Testing Library tests cover protected routing, API recovery, password confirmation and sign-in/sign-out. These mock the HTTP client.
 
 Database integration tests launch independent temporary MongoDB instances. Never substitute a production URI. The first run may need network access to download MongoDB. Browser checks below used the development server. A separate live proxy exercise used a generated account in a temporary database.
@@ -21,3 +23,10 @@ Database integration tests launch independent temporary MongoDB instances. Never
 | 07  | Admin UI        | Development administrator   | Sign in and inspect team                          | Team visible only for admin                 | —                                             | Pending | API roles passed separately |
 
 Clean setup, external MongoDB, deployment and remaining feature workflows have not been verified.
+
+## Phase 4 manual checks
+
+| ID  | Feature           | Preconditions                | Steps                                                        | Expected                              | Actual   | Status  | Notes                                  |
+| --- | ----------------- | ---------------------------- | ------------------------------------------------------------ | ------------------------------------- | -------- | ------- | -------------------------------------- |
+| 08  | Route protection  | Restarted development server | Request /services and /incidents through Vite without cookie | Both 401                              | Both 401 | Pass    | Health returned 200                    |
+| 09  | Incident workflow | Admin and member sessions    | Follow API guide, inspect activities and reopen              | Audit retained and resolution cleared | —        | Pending | Covered by automated integration tests |

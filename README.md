@@ -4,7 +4,7 @@
 
 Ganesh Sonwane · Frigga Cloud Labs internship assessment
 
-OpsDesk is a single-team MERN project for tracking manually reported incidents, assigning responsibility and preserving resolution history. This checkpoint includes the backend foundation, authentication and account interface. Service management, incident workflows, analytics and full demo seeding are still pending.
+OpsDesk is a single-team MERN project for tracking manually reported incidents, assigning responsibility and preserving resolution history. The account interface and authentication, team, service and incident APIs are implemented. Service and incident screens, dashboard analytics and full demo seeding are pending. See the [API guide](docs/api-documentation.md) to exercise the new workflows with Postman.
 
 ## Run locally
 

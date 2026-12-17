@@ -38,4 +38,68 @@ All endpoints can return 403 for a disallowed origin, 413 for JSON above 64 KiB 
 { "success": false, "message": "Authentication required", "errors": [] }
 ```
 
-Validation errors include field and message entries in errors. Service, incident and dashboard APIs remain planned.
+Validation errors include field and message entries in errors. Dashboard endpoints are pending.
+
+## Services and incidents
+
+Use a signed-in cookie for all endpoints below. In Postman use the same host for login and subsequent requests, retain cookies and set Origin to http://127.0.0.1:5173 on writes. Replace :id with the MongoDB _id from an earlier response. Human-readable incidentId is searchable but is not a path parameter.
+
+| Method | Path                      | Access                                | JSON body                                                                                       | Response                                         |
+| ------ | ------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| GET    | /services                 | Signed in                             | None                                                                                            | 200 active services                              |
+| POST   | /services                 | Admin                                 | name, environment, optional description and owner                                               | 201 created service                              |
+| GET    | /services/:id             | Signed in                             | None                                                                                            | 200 active service                               |
+| PATCH  | /services/:id             | Admin                                 | Subset of create fields                                                                         | 200 updated service                              |
+| DELETE | /services/:id             | Admin                                 | None                                                                                            | 200 archived service                             |
+| GET    | /incidents                | Signed in                             | None                                                                                            | 200 data array and pagination                    |
+| POST   | /incidents                | Signed in                             | title, description, service, priority, category, environment and admin-only optional assignedTo | 201 open incident                                |
+| GET    | /incidents/:id            | Signed in                             | None                                                                                            | 200 incident with service, reporter and assignee |
+| PATCH  | /incidents/:id            | Admin or original reporter while open | Subset of title, description, service, category, environment                                    | 200 updated incident                             |
+| PATCH  | /incidents/:id/status     | Admin or assignee                     | status, resolutionSummary only for RESOLVED                                                     | 200 updated incident                             |
+| PATCH  | /incidents/:id/assign     | Admin                                 | assignedTo as active user ID or null                                                            | 200 updated incident                             |
+| PATCH  | /incidents/:id/priority   | Admin                                 | priority                                                                                        | 200 updated incident                             |
+| DELETE | /incidents/:id            | Admin                                 | None                                                                                            | 200 archived incident                            |
+| GET    | /incidents/:id/activities | Signed in                             | None                                                                                            | 200 chronological events with actor names        |
+
+A service name is unique ignoring case and extra spaces, including archived names. Owner accepts an active user ID or null. Archived services cannot receive new incidents. Only admins may read archived incidents and their history by ID. Archived incidents cannot be edited and never appear in normal lists.
+
+### Example workflow
+
+Create a service as an administrator.
+
+```json
+{ "name": "Authentication API", "environment": "PRODUCTION" }
+```
+
+Use its returned data._id in the service field of a report. The example below uses a fictional ID.
+
+```json
+{
+  "title": "Sign-in latency spike",
+  "description": "Sign-in requests exceed five seconds.",
+  "service": "507f1f77bcf86cd799439011",
+  "priority": "HIGH",
+  "category": "APPLICATION",
+  "environment": "PRODUCTION"
+}
+```
+
+Assign an active member with the assign endpoint. As that assignee or an administrator, send {"status":"INVESTIGATING"} followed by {"status":"RESOLVED","resolutionSummary":"Restored the previous deployment"} to the status endpoint. RESOLVED may return to INVESTIGATING or advance to CLOSED. INVESTIGATING may also return to OPEN. Only administrators can reopen CLOSED to OPEN. The current resolution is cleared on reopening while the event retains the summary.
+
+### Filters and response shape
+
+GET /api/v1/incidents?status=OPEN&priority=HIGH&page=1&limit=10
+
+Optional filters are status, priority, category, environment, service ID, assignedTo ID and search (literal substring of title or incidentId). Allowed sortBy fields are createdAt (default), updatedAt, incidentId, title, priority and status. sortOrder accepts asc or desc (default). Priority descending starts with CRITICAL. Page defaults to 1 and limit defaults to 10, maximum 100. The list omits description and resolutionSummary. Read the detail endpoint to obtain them.
+
+Example empty response
+
+```json
+{
+  "success": true,
+  "data": [],
+  "pagination": { "page": 1, "limit": 10, "total": 0, "totalPages": 0 }
+}
+```
+
+Errors include 400 for invalid fields, filters, IDs, missing resolution summary or inactive references, 401 for absent sessions, 403 for forbidden operations, 404 for missing or hidden records, and 409 for duplicate names, invalid transitions, unchanged incident values or competing updates. See architecture.md for the standalone database history-write limitation.

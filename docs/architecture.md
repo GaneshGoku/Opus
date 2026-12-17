@@ -19,8 +19,12 @@ Registration only accepts name, email and password. A unique normalized email in
 
 React Query fetches the current account. React Context shares the resulting user. Login and logout replace cached identity and clear other queries. The account page shows the team only to administrators. A 401 from the session endpoint represents a guest, while an unavailable API offers a retry.
 
-## Planned incident relationships
+## Incident relationships and consistency
 
-Users report and receive incidents. Each incident references a service. Activities reference an incident and actor. Archive flags preserve historical links. Separate activity writes require a transaction or documented consistency handling.
+Users report and receive incidents. Each incident references a service. Activities reference an incident and actor. Archive flags preserve historical links. The server generates a random 64-bit incident code backed by a unique index. Mongoose optimistic concurrency checks the version on save. Competing writes based on the same version return 409 to the losing writer. This does not detect a stale browser form submitted after another write has finished.
 
 Open incidents move to investigating, then resolved with a summary, then closed. Investigating may return to open. Resolved may return to investigating. Only admins may reopen closed incidents. Reopening clears current resolution data while preserving history.
+
+On replica sets and sharded clusters the incident and its history share a transaction. The default local standalone database saves the incident first and writes history second. If the history write fails the API returns 500 with a warning that the change persisted. A process crash between writes can leave a gap. Refresh before retrying and use a replica set for atomic history. A service archive racing with incident creation can occur after the active-service check. Archiving keeps existing references intact.
+
+Incident search escapes literal input and matches title or incident code case-insensitively. A strict query schema limits sorting and filtering. The database sorts before pagination with a secondary ID sort. Priority sorting uses a numeric severity rank. Literal substring search can scan many records, and concurrent changes can affect page totals between separate count and list queries.
