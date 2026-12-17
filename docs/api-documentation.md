@@ -136,3 +136,7 @@ GET /api/v1/dashboard/summary?days=7 requires an authenticated member or adminis
 Only the daily creation trend uses the date range. It ends on the current UTC day. All totals exclude archives. Active includes OPEN and INVESTIGATING. Critical counts only active CRITICAL reports. Resolved includes RESOLVED and CLOSED. Mean resolution is the average difference in milliseconds between creation and the current resolution for resolved or closed incidents. Reopening removes a report from this average until resolved again. A null mean displays as N/A. GET /api/v1/incidents?limit=5 supplies the most recent reports.
 
 GET /api/v1/services and administrator-only GET /api/v1/users add incidentCount and activeIncidentCount per service and assignee respectively. The assignable user endpoint continues to expose only names and IDs.
+
+### Editing a specific revision
+
+Service list and detail responses and individual incident reads include the numeric Mongoose revision `__v`. For PATCH and DELETE, send that original value in the optional `X-Record-Version` header, including zero. For example, when the loaded incident has `"__v": 0`, send `X-Record-Version: 0`. Do not add a revision to the JSON body. A malformed header returns 400. A stale version returns 409 and leaves the current record unchanged. Read the current record and reconcile differences before resubmitting. The web client sends the header automatically. Clients that omit it cannot detect changes that completed before their request.

@@ -17,11 +17,11 @@ Startup validates configuration with Zod, connects via Mongoose and waits for th
 
 Registration only accepts name, email and password. A unique normalized email index handles racing registrations. Password hashes are excluded from normal queries. An expiring signed JWT identifies a user by ID in an HTTP-only SameSite=Lax cookie scoped to /api/v1. Production cookies use Secure. Protected requests load current roles and active status from MongoDB. Logout clears the browser cookie without server-side revocation.
 
-React Query fetches the current account. React Context shares the resulting user. Login and logout replace cached identity and clear other queries. The team route and navigation item are restricted to administrators. A 401 from the session endpoint represents a guest, while an unavailable API offers a retry.
+React Query fetches the current account. React Context shares the resulting user. Login and logout cancel outstanding session checks, replace cached identity and clear other queries. Operation cache keys include user ID and role, and changing either remounts the workspace. The team route and navigation item are restricted to administrators. A 401 from the session endpoint represents a guest, while an unavailable API offers a retry.
 
 ## Incident relationships and consistency
 
-Users report and receive incidents. Each incident references a service. Activities reference an incident and actor. Archive flags preserve historical links. The server generates a random 64-bit incident code backed by a unique index. Mongoose optimistic concurrency checks the version on save. Competing writes based on the same version return 409 to the losing writer. This does not detect a stale browser form submitted after another write has finished.
+Users report and receive incidents. Each incident references a service. Activities reference an incident and actor. Archive flags preserve historical links. The server generates a random 64-bit incident code backed by a unique index. Mongoose optimistic concurrency checks the version on save. Competing writes based on the same version return 409 to the losing writer. The browser also sends the loaded record revision in X-Record-Version. The server compares it before applying edits or archives, protecting the interval between loading the form and submitting it. A stale incident form retains its draft and links to the latest report. Older API clients that omit this header only receive the database-level concurrency check.
 
 Open incidents move to investigating, then resolved with a summary, then closed. Investigating may return to open. Resolved may return to investigating. Only admins may reopen closed incidents. Reopening clears current resolution data while preserving history.
 

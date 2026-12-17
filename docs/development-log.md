@@ -41,3 +41,11 @@ Integrated the incident queue, forms, detail actions, activity history, service 
 ## Phase 7 — analytics and integration
 
 Implemented the MongoDB dashboard aggregation, service and team counts, trend and distribution charts, recent reports and a guarded local demo seed. Verified the seed and browser workflow in a temporary database. Corrected a singular count label and axis contrast. A dev-server restart exposed a temporary proxy failure before MongoDB was ready, so the initial session check now retries transient server errors. The normal development server was restored without demo seeding. See testing.md for executed checks and pending manual cases. The next checkpoint is quality assurance and genuine Code0 documentation.
+
+## Phase 8 — quality assurance
+
+Reproduced an outdated service update and added two failing backend regression tests before implementing revision checks. Mongoose guards writes that overlap on the server. Added a separate browser revision header for forms opened before another save completed. Added named archive confirmation dialogs with Cancel first, scoped cached operation data by identity and role, and canceled stale session lookups. Two additional client tests cover conflicting drafts and late responses after logout.
+
+The npm lockfile installed in a separate copy. npm audit reported no known vulnerabilities. The full suite passed 61 tests in nine files, ESLint and the production build passed, and the local production preview passed the remaining browser cases, including a two-tab conflict and a two-role workflow. Restored the standard development server. See testing.md for scope and limitations.
+
+Code0 notes are awaiting the author's input. The work in this entry was done with Codex. Do not attribute it to Code0. Phase 9 still requires verified assessment evidence and submission preparation.
