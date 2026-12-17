@@ -758,3 +758,25 @@ dd {
     grid-template-columns: 1fr 1fr;
   }
 }
+.archive-dialog {
+  margin: auto;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  width: min(420px, 92vw);
+  padding: 24px;
+  border-radius: 14px;
+  box-shadow: 0 15px 80px #0005;
+}
+.archive-dialog::backdrop {
+  background: #050b19bb;
+}
+.archive-dialog p {
+  margin: 12px 0 24px;
+}
+.archive-dialog strong {
+  color: #eef2ff;
+}
+.archive-dialog .danger {
+  margin-top: 0;
+}

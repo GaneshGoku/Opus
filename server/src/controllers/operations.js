@@ -32,11 +32,19 @@ export const services = {
     send(
       res,
       'Service updated',
-      await catalog.updateService(req.params.id, req.validated),
+      await catalog.updateService(
+        req.params.id,
+        req.validated,
+        req.get('X-Record-Version'),
+      ),
     );
   },
   async archive(req, res) {
-    send(res, 'Service archived', await catalog.archiveService(req.params.id));
+    send(
+      res,
+      'Service archived',
+      await catalog.archiveService(req.params.id, req.get('X-Record-Version')),
+    );
   },
 };
 export const incidents = {
@@ -64,6 +72,7 @@ export const incidents = {
         req.user,
         operation,
         req.validated,
+        req.get('X-Record-Version'),
       );
       send(
         res,

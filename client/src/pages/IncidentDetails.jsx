@@ -1,6 +1,7 @@
+import ArchiveButton from '../components/ArchiveButton';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Archive, ArrowLeft, Pencil } from 'lucide-react';
+import { ArrowLeft, Pencil } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -62,7 +63,7 @@ const transitionSchema = z
     path: ['resolutionSummary'],
     message: 'Enter a resolution summary',
   });
-function StatusForm({ url, options, status }) {
+function StatusForm({ url, options, status, version }) {
   const save = useSave();
   const form = useForm({
     resolver: zodResolver(transitionSchema),
@@ -77,7 +78,7 @@ function StatusForm({ url, options, status }) {
     <form
       className="box padded"
       onSubmit={form.handleSubmit((data) =>
-        save.mutate({ url: url + '/status', data }),
+        save.mutate({ url: url + '/status', data, version }),
       )}
     >
       <Field name="status" title="Next status" form={form} options={options} />
@@ -128,7 +129,11 @@ function AdminActions({ record, url }) {
         className="btn"
         disabled={save.isPending || priority === record.priority}
         onClick={() =>
-          save.mutate({ url: url + '/priority', data: { priority } })
+          save.mutate({
+            url: url + '/priority',
+            data: { priority },
+            version: record.__v,
+          })
         }
       >
         Update priority
@@ -152,6 +157,7 @@ function AdminActions({ record, url }) {
               onClick={() =>
                 save.mutate({
                   url: url + '/assign',
+                  version: record.__v,
                   data: { assignedTo: owner || null },
                 })
               }
@@ -161,21 +167,14 @@ function AdminActions({ record, url }) {
           </>
         )}
       </Result>
-      <button
-        className="btn danger"
+      <ArchiveButton
+        kind="incident"
+        name={record.title}
         disabled={archive.isPending || save.isPending}
-        onClick={() => {
-          if (
-            window.confirm(
-              'Archive this incident? Its history will remain available to administrators.',
-            )
-          )
-            archive.mutate({ url, method: 'delete' });
-        }}
-      >
-        <Archive size={16} />
-        Archive incident
-      </button>
+        onConfirm={() =>
+          archive.mutate({ url, method: 'delete', version: record.__v })
+        }
+      />
     </section>
   );
 }
@@ -254,6 +253,7 @@ export default function IncidentDetails() {
                         key={item.status}
                         url={url}
                         status={item.status}
+                        version={item.__v}
                         options={transitions[item.status]}
                       />
                     )}

@@ -3,7 +3,13 @@ import { it, expect, vi, afterEach } from 'vitest';
 import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { api, queries, sessionKey } from './services/api';
+import {
+  api,
+  queries,
+  sessionKey,
+  setSession,
+  currentUser,
+} from './services/api';
 import App from './App';
 vi.stubGlobal('matchMedia', () => ({
   matches: false,
@@ -132,11 +138,9 @@ function asMember(record = incident) {
 }
 it('validates and submits a member report without admin fields and shows its details', async () => {
   asMember();
-  const save = vi
-    .spyOn(api, 'request')
-    .mockResolvedValue({
-      data: { data: incident, message: 'Incident created' },
-    });
+  const save = vi.spyOn(api, 'request').mockResolvedValue({
+    data: { data: incident, message: 'Incident created' },
+  });
   open('/incidents/new');
   const button = await screen.findByText('Create incident');
   expect(screen.queryByLabelText('Assign to')).toBeNull();
@@ -186,4 +190,48 @@ it('keeps service management controls out of the member view', async () => {
   expect(await screen.findByText(service.name)).toBeTruthy();
   expect(screen.queryByText('New service')).toBeNull();
   expect(screen.queryByText('Archive')).toBeNull();
+});
+
+it('cancels a session lookup on logout so a late response cannot restore the old user', async () => {
+  const response = Promise.withResolvers();
+  const lookup = vi.spyOn(api, 'get').mockReturnValueOnce(response.promise);
+  const checking = queries.fetchQuery({
+    queryKey: sessionKey,
+    queryFn: currentUser,
+  });
+  const signal = lookup.mock.calls[0][1].signal;
+  setSession(null);
+  response.resolve({ data: { data: reporter } });
+  await Promise.allSettled([checking]);
+  expect(signal.aborted).toBe(true);
+  expect(queries.getQueryData(sessionKey)).toBeNull();
+});
+it('sends the original revision and keeps unsaved changes when a conflict refreshes the report', async () => {
+  asMember({ ...incident, __v: 0 });
+  open('/incidents/report/edit');
+  await screen.findByLabelText('Incident title');
+  fill('Incident title', 'My unsaved edit');
+  const save = vi
+    .spyOn(api, 'request')
+    .mockRejectedValueOnce({
+      response: { status: 409, data: { message: 'Conflicting edit' } },
+    });
+  api.get.mockImplementation(async (path) => ({
+    data: {
+      data:
+        path === '/services'
+          ? [service]
+          : { ...incident, title: 'Someone else edited', __v: 1 },
+    },
+  }));
+  fireEvent.click(screen.getByText('Save changes'));
+  expect(await screen.findByText('review the latest report')).toBeTruthy();
+  expect(save).toHaveBeenCalledWith({
+    method: 'patch',
+    url: '/incidents/report',
+    data: { title: 'My unsaved edit' },
+    headers: { 'X-Record-Version': '0' },
+  });
+  expect(screen.getByLabelText('Incident title').value).toBe('My unsaved edit');
+  expect(screen.getByText('Save changes').disabled).toBe(true);
 });

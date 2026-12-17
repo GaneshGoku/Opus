@@ -4,6 +4,7 @@ import { HttpError } from '../middleware/errors.js';
 import { withDatabaseTransaction } from '../config/database.js';
 import { checkService, checkUser } from './catalog.js';
 import { transition } from './lifecycle.js';
+import { checkRevision } from './revisions.js';
 
 async function persist(incident, user, events, session) {
   if (!events.length) throw new HttpError(409, 'No incident changes');
@@ -73,13 +74,14 @@ async function edit(record, input, user, session) {
     .filter(Boolean);
 }
 
-export function modifyIncident(id, user, operation, input) {
+export function modifyIncident(id, user, operation, input, version) {
   return withDatabaseTransaction(async (session) => {
     const record = await Incident.findOne({
       _id: id,
       isArchived: false,
     }).session(session);
     if (!record) throw new HttpError(404, 'Incident not found');
+    checkRevision(record, version);
     if (operation === 'edit')
       return persist(
         record,

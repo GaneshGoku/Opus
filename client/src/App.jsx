@@ -63,7 +63,15 @@ export default function App() {
               }
             />
           ))}
-          <Route element={user ? <Layout /> : <Navigate to="/login" replace />}>
+          <Route
+            element={
+              user ? (
+                <Layout key={user.id + user.role} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          >
             <Route path="/account" element={<Account />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/incidents" element={<Incidents />} />

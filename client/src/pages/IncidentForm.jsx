@@ -1,4 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -41,7 +42,10 @@ export function canEdit(record, user) {
   );
 }
 
-function Editor({ record, services }) {
+function Editor({ record: latest, services }) {
+  // Keep the submitted revision paired with the form's original field values.
+  const [record] = useState(latest);
+  const stale = record?.__v !== latest?.__v;
   const user = useUser();
   const navigate = useNavigate();
   const edit = !!record;
@@ -102,7 +106,12 @@ function Editor({ record, services }) {
         return;
       }
     }
-    save.mutate({ url, data, method: edit ? 'patch' : 'post' });
+    save.mutate({
+      url,
+      data,
+      version: record?.__v,
+      method: edit ? 'patch' : 'post',
+    });
   }
   return (
     <form
@@ -175,11 +184,17 @@ function Editor({ record, services }) {
           </Result>
         )}
       </div>
+      {stale && (
+        <p role="alert">
+          This incident changed. Copy any unsaved work, then{' '}
+          <Link to={url}>review the latest report</Link> before editing again.
+        </p>
+      )}
       <div className="actions">
         <Link className="btn" to={url}>
           Cancel
         </Link>
-        <button className="btn accent" disabled={save.isPending}>
+        <button className="btn accent" disabled={save.isPending || stale}>
           {save.isPending
             ? 'Saving…'
             : edit

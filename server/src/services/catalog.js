@@ -1,4 +1,5 @@
 import { Service } from '../models/Service.js';
+import { checkRevision } from './revisions.js';
 import { withIncidentCounts } from './analytics.js';
 import { User } from '../models/User.js';
 import { HttpError } from '../middleware/errors.js';
@@ -15,7 +16,6 @@ export async function listServices() {
   const records = await Service.find({ isArchived: false })
     .sort({ name: 1, _id: 1 })
     .populate('owner', 'name')
-    .select('-__v')
     .lean();
   return withIncidentCounts(records, 'service');
 }
@@ -32,14 +32,16 @@ export async function createService(input) {
   await checkUser(input.owner);
   return Service.create(input);
 }
-export async function updateService(id, input) {
+export async function updateService(id, input, version) {
   const service = await activeService(id);
+  checkRevision(service, version);
   await checkUser(input.owner);
   service.set(input);
   return service.save();
 }
-export async function archiveService(id) {
+export async function archiveService(id, version) {
   const service = await activeService(id);
+  checkRevision(service, version);
   service.isArchived = true;
   return service.save();
 }

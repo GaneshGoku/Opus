@@ -65,9 +65,7 @@ export async function listIncidents({
 export async function readIncident(id, user) {
   const filter =
     user.role === 'ADMIN' ? { _id: id } : { _id: id, isArchived: false };
-  const record = await Incident.findOne(filter)
-    .select('-__v')
-    .populate(references);
+  const record = await Incident.findOne(filter).populate(references);
   if (!record) throw new HttpError(404, 'Incident not found');
   return record;
 }

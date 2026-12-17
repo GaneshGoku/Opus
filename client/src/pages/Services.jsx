@@ -1,6 +1,7 @@
+import ArchiveButton from '../components/ArchiveButton';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Archive, Pencil, Layers } from 'lucide-react';
+import { Plus, Pencil, Layers } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,7 +14,7 @@ import {
   memberOptions,
   Empty,
 } from '../components/Common';
-import { useResource, useSave } from '../services/operations';
+import { useResource, useSave, failureMessage } from '../services/operations';
 import { useUser } from '../context/AuthContext';
 
 const schema = z.object({
@@ -39,6 +40,7 @@ function ServiceForm({ item, close }) {
     save.mutate({
       url: edit ? '/services/' + item._id : '/services',
       method: edit ? 'patch' : 'post',
+      version: item.__v,
       data: { ...data, owner: data.owner || null },
     });
   }
@@ -75,6 +77,11 @@ function ServiceForm({ item, close }) {
           )}
         </Result>
       </div>
+      {save.isError && (
+        <p role="alert" className="error">
+          {failureMessage(save.error)}
+        </p>
+      )}
       <div className="actions">
         <button className="btn" type="button" onClick={close}>
           Cancel
@@ -94,14 +101,6 @@ export default function Services() {
   const services = useResource('/services');
   const [editor, setEditor] = useState(null);
   const archive = useSave();
-  function remove(item) {
-    if (
-      window.confirm(
-        'Archive ' + item.name + '? Historical incidents will be retained.',
-      )
-    )
-      archive.mutate({ url: '/services/' + item._id, method: 'delete' });
-  }
   return (
     <>
       <Title
@@ -149,14 +148,18 @@ export default function Services() {
                         <Pencil size={14} />
                         Edit
                       </button>
-                      <button
-                        className="btn danger"
+                      <ArchiveButton
+                        kind="service"
+                        name={item.name}
                         disabled={archive.isPending}
-                        onClick={() => remove(item)}
-                      >
-                        <Archive size={14} />
-                        Archive
-                      </button>
+                        onConfirm={() =>
+                          archive.mutate({
+                            url: '/services/' + item._id,
+                            method: 'delete',
+                            version: item.__v,
+                          })
+                        }
+                      />
                     </div>
                   )}
                 </article>

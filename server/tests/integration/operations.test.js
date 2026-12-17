@@ -370,3 +370,46 @@ it('accepts only one competing change to the same status', async () => {
     history.body.data.filter((event) => event.field === 'status'),
   ).toHaveLength(1);
 });
+
+it('prevents a stale edit from overwriting a newer incident or adding a false history entry', async () => {
+  const { url } = await report();
+  const version = (await reporter.call('get', url)).body.data.__v;
+  expect(version).toBe(0);
+  await reporter
+    .call('patch', url, { title: 'Latest title' })
+    .set('X-Record-Version', '0')
+    .expect(200);
+  await reporter
+    .call('patch', url, { title: 'Stale title' })
+    .set('X-Record-Version', '0')
+    .expect(409);
+  await admin.call('delete', url).set('X-Record-Version', '0').expect(409);
+  expect((await reporter.call('get', url)).body.data.title).toBe(
+    'Latest title',
+  );
+  expect(
+    (await reporter.call('get', url + '/activities')).body.data,
+  ).toHaveLength(2);
+});
+it('rejects invalid or outdated service revisions without archiving the service', async () => {
+  const created = await admin
+    .call('post', services, { ...baseService, name: 'Revision test' })
+    .expect(201);
+  const url = services + '/' + created.body.data._id;
+  await admin
+    .call('patch', url, { description: 'New details' })
+    .set('X-Record-Version', '0')
+    .expect(200);
+  await admin
+    .call('patch', url, { name: 'Old details' })
+    .set('X-Record-Version', '0')
+    .expect(409);
+  await admin
+    .call('delete', url)
+    .set('X-Record-Version', 'invalid')
+    .expect(400);
+  await admin.call('delete', url).set('X-Record-Version', '0').expect(409);
+  expect((await admin.call('get', url)).body.data.description).toBe(
+    'New details',
+  );
+});

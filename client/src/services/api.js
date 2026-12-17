@@ -12,6 +12,8 @@ export const queries = new QueryClient({
 export const sessionKey = ['session'];
 
 export function setSession(user) {
+  // Ignore a delayed /me response from before sign-in or logout.
+  queries.cancelQueries({ queryKey: sessionKey });
   queries.removeQueries({
     predicate: (query) => query.queryKey[0] !== 'session',
   });
@@ -30,9 +32,9 @@ api.interceptors.response.use(
   },
 );
 
-export async function currentUser() {
+export async function currentUser({ signal }) {
   try {
-    return (await api.get('/auth/me')).data.data;
+    return (await api.get('/auth/me', { signal })).data.data;
   } catch (error) {
     if (error.response?.status === 401) return null;
     throw error;
