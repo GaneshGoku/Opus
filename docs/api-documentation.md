@@ -38,7 +38,7 @@ All endpoints can return 403 for a disallowed origin, 413 for JSON above 64 KiB 
 { "success": false, "message": "Authentication required", "errors": [] }
 ```
 
-Validation errors include field and message entries in errors. Dashboard endpoints are pending.
+Validation errors include field and message entries in errors. The dashboard summary and incident list supply the dashboard.
 
 ## Services and incidents
 
@@ -103,3 +103,36 @@ Example empty response
 ```
 
 Errors include 400 for invalid fields, filters, IDs, missing resolution summary or inactive references, 401 for absent sessions, 403 for forbidden operations, 404 for missing or hidden records, and 409 for duplicate names, invalid transitions, unchanged incident values or competing updates. See architecture.md for the standalone database history-write limitation.
+
+## Dashboard and workload counts
+
+GET /api/v1/dashboard/summary?days=7 requires an authenticated member or administrator and no request body. The optional days parameter accepts 7 or 30. Unknown parameters or unsupported ranges return 400. An expired session returns 401. HTTP 200 returns the following shape for an empty workspace.
+
+```json
+{
+  "success": true,
+  "message": "Incident summary",
+  "data": {
+    "total": 0,
+    "active": 0,
+    "critical": 0,
+    "resolved": 0,
+    "meanResolutionMs": null,
+    "status": { "OPEN": 0, "INVESTIGATING": 0, "RESOLVED": 0, "CLOSED": 0 },
+    "priority": { "LOW": 0, "MEDIUM": 0, "HIGH": 0, "CRITICAL": 0 },
+    "trend": [
+      { "date": "2026-12-11", "count": 0 },
+      { "date": "2026-12-12", "count": 0 },
+      { "date": "2026-12-13", "count": 0 },
+      { "date": "2026-12-14", "count": 0 },
+      { "date": "2026-12-15", "count": 0 },
+      { "date": "2026-12-16", "count": 0 },
+      { "date": "2026-12-17", "count": 0 }
+    ]
+  }
+}
+```
+
+Only the daily creation trend uses the date range. It ends on the current UTC day. All totals exclude archives. Active includes OPEN and INVESTIGATING. Critical counts only active CRITICAL reports. Resolved includes RESOLVED and CLOSED. Mean resolution is the average difference in milliseconds between creation and the current resolution for resolved or closed incidents. Reopening removes a report from this average until resolved again. A null mean displays as N/A. GET /api/v1/incidents?limit=5 supplies the most recent reports.
+
+GET /api/v1/services and administrator-only GET /api/v1/users add incidentCount and activeIncidentCount per service and assignee respectively. The assignable user endpoint continues to expose only names and IDs.

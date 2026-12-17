@@ -29,3 +29,15 @@ Fixed lint on a dynamic Supertest method call. The existing server returned 404 
 ### Code0 work reserved for Ganesh
 
 Review the architecture and the Service, Incident and Activity schemas with Code0. Check reference targets, uniqueness, lifecycle constraints and query indexes independently. For the incident API development activity, extend GET /api/v1/incidents to accept assignedTo=unassigned in addition to an ID. Work in server/src/validators/operations.js and server/src/services/incidentQueries.js. Keep invalid IDs rejected, authentication required, archived records hidden and pagination totals consistent. Verify a read leaves the database unchanged. Reserve the corresponding filter combination tests for Code0-assisted testing. Use the actual suggestions and results only in code0-experience.md. These tasks remain pending.
+
+## Phase 5 — authenticated workspace
+
+Added protected routes, navigation, mobile drawer, React Query hooks, shared controls, notifications and lazy loading. Shared domain constants now live in shared/incidents.js so transitions and form choices agree with the API. Moved the administrator team directory out of the account page.
+
+## Phase 6 — management screens
+
+Integrated the incident queue, forms, detail actions, activity history, service catalog and team directory. Added URL-based filtering, pagination and cross-links. Member tests check allowed payloads, form errors and hidden controls. Reserved Code0 activities remain unclaimed.
+
+## Phase 7 — analytics and integration
+
+Implemented the MongoDB dashboard aggregation, service and team counts, trend and distribution charts, recent reports and a guarded local demo seed. Verified the seed and browser workflow in a temporary database. Corrected a singular count label and axis contrast. A dev-server restart exposed a temporary proxy failure before MongoDB was ready, so the initial session check now retries transient server errors. The normal development server was restored without demo seeding. See testing.md for executed checks and pending manual cases. The next checkpoint is quality assurance and genuine Code0 documentation.
