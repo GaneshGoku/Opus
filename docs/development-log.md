@@ -1,0 +1,5 @@
+# 17 December 2026 — Phase 1
+
+Initialized Git and npm workspaces in the empty Opus directory. Verified Node 24.17.0, npm 10.7.0 and Git 2.45.2. Chose IPv4 loopback consistently for local proxy and origin. Updated ESLint from deprecated v9 to v10. Deferred the MongoDB Memory Server binary download until database testing.
+
+Registry DNS and loopback restrictions required reruns outside the sandbox. Formatting, lint, one API test, production build and development HTTP checks succeeded. Stopped both servers. MongoDB connectivity and Code0 installation remain unverified. Architecture review is reserved for Ganesh.
