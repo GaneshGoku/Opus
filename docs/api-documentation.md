@@ -42,7 +42,7 @@ Validation errors include field and message entries in errors. The dashboard sum
 
 ## Services and incidents
 
-Use a signed-in cookie for all endpoints below. In Postman use the same host for login and subsequent requests, retain cookies and set Origin to http://127.0.0.1:5173 on writes. Replace :id with the MongoDB _id from an earlier response. Human-readable incidentId is searchable but is not a path parameter.
+Use a signed-in cookie for all endpoints below. In Postman use the same host for login and subsequent requests, retain cookies and set Origin to http://127.0.0.1:5173 on writes. Replace `:id` with the MongoDB `_id` from an earlier response. Human-readable incidentId is searchable but is not a path parameter.
 
 | Method | Path                      | Access                                | JSON body                                                                                       | Response                                         |
 | ------ | ------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -71,7 +71,7 @@ Create a service as an administrator.
 { "name": "Authentication API", "environment": "PRODUCTION" }
 ```
 
-Use its returned data._id in the service field of a report. The example below uses a fictional ID.
+Use its returned `data._id` in the service field of a report. The example below uses a fictional ID.
 
 ```json
 {
@@ -84,11 +84,11 @@ Use its returned data._id in the service field of a report. The example below us
 }
 ```
 
-Assign an active member with the assign endpoint. As that assignee or an administrator, send {"status":"INVESTIGATING"} followed by {"status":"RESOLVED","resolutionSummary":"Restored the previous deployment"} to the status endpoint. RESOLVED may return to INVESTIGATING or advance to CLOSED. INVESTIGATING may also return to OPEN. Only administrators can reopen CLOSED to OPEN. The current resolution is cleared on reopening while the event retains the summary.
+Assign an active member with the assign endpoint. As that assignee or an administrator, send `{"status":"INVESTIGATING"}` followed by `{"status":"RESOLVED","resolutionSummary":"Restored the previous deployment"}` to the status endpoint. RESOLVED may return to INVESTIGATING or advance to CLOSED. INVESTIGATING may also return to OPEN. Only administrators can reopen CLOSED to OPEN. The current resolution is cleared on reopening while the event retains the summary.
 
 ### Filters and response shape
 
-GET /api/v1/incidents?status=OPEN&priority=HIGH&page=1&limit=10
+`GET /api/v1/incidents?status=OPEN&priority=HIGH&page=1&limit=10`
 
 Optional filters are status, priority, category, environment, service ID, assignedTo ID and search (literal substring of title or incidentId). Allowed sortBy fields are createdAt (default), updatedAt, incidentId, title, priority and status. sortOrder accepts asc or desc (default). Priority descending starts with CRITICAL. Page defaults to 1 and limit defaults to 10, maximum 100. The list omits description and resolutionSummary. Read the detail endpoint to obtain them.
 
@@ -140,3 +140,68 @@ GET /api/v1/services and administrator-only GET /api/v1/users add incidentCount 
 ### Editing a specific revision
 
 Service list and detail responses and individual incident reads include the numeric Mongoose revision `__v`. For PATCH and DELETE, send that original value in the optional `X-Record-Version` header, including zero. For example, when the loaded incident has `"__v": 0`, send `X-Record-Version: 0`. Do not add a revision to the JSON body. A malformed header returns 400. A stale version returns 409 and leaves the current record unchanged. Read the current record and reconcile differences before resubmitting. The web client sends the header automatically. Clients that omit it cannot detect changes that completed before their request.
+
+## Postman walkthrough
+
+Use a fresh local demo and one cookie jar. Set `base` to `http://127.0.0.1:5173/api/v1`. Set `Origin` to `http://127.0.0.1:5173` on writes and `Content-Type` to `application/json` for JSON bodies. Keep login values local. The following names refer to Postman variables.
+
+| Step | Request                                                     | Input and expected result                                                                                                     |
+| ---- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `GET {{base}}/health`                                       | Expect 200 and `data.status` equal to `ok`.                                                                                   |
+| 2    | `POST {{base}}/auth/login`                                  | Send the local administrator's email and password in the body. Expect 200 and a session cookie.                               |
+| 3    | `GET {{base}}/services` and `GET {{base}}/users/assignable` | Save an active service ID as `serviceId` and an active user ID as `userId`.                                                   |
+| 4    | `POST {{base}}/incidents`                                   | Use the report body above with `"service":"{{serviceId}}"`. Expect 201 and store the returned `data._id` as `id`.             |
+| 5    | `PATCH {{base}}/incidents/{{id}}/assign`                    | Send `{"assignedTo":"{{userId}}"}`. Expect 200.                                                                               |
+| 6    | `PATCH {{base}}/incidents/{{id}}/status`                    | Send `{"status":"INVESTIGATING"}`, then try `{"status":"RESOLVED"}`. Expect 200 followed by 400 for the missing summary.      |
+| 7    | `PATCH {{base}}/incidents/{{id}}/status`                    | Send `{"status":"RESOLVED","resolutionSummary":"Restored the previous deployment"}`. Expect 200 with a non-null `resolvedAt`. |
+| 8    | `GET {{base}}/incidents/{{id}}/activities`                  | Expect the creation, assignment, investigation and resolution events. The rejected request adds no event.                     |
+| 9    | `POST {{base}}/auth/logout`, then `GET {{base}}/auth/me`    | Expect 200 for logout and 401 for the session read.                                                                           |
+
+The following fictional examples show selected fields from larger responses. Generated identifiers and dates vary.
+
+```json
+{
+  "success": true,
+  "message": "Incident created",
+  "data": {
+    "_id": "507f1f77bcf86cd799439012",
+    "incidentId": "INC-32CA718E965F2ABC",
+    "status": "OPEN",
+    "assignedTo": null,
+    "__v": 0
+  }
+}
+```
+
+```json
+{
+  "success": true,
+  "message": "Activity history",
+  "data": [
+    {
+      "action": "INCIDENT_RESOLVED",
+      "field": "status",
+      "previousValue": "INVESTIGATING",
+      "newValue": "RESOLVED",
+      "resolutionSummary": "Restored the previous deployment",
+      "performedBy": {
+        "_id": "507f1f77bcf86cd799439013",
+        "name": "Demo Member"
+      }
+    }
+  ]
+}
+```
+
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": [
+    {
+      "field": "resolutionSummary",
+      "message": "Provide a summary only when resolving an incident"
+    }
+  ]
+}
+```

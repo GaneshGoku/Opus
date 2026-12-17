@@ -49,3 +49,11 @@ Reproduced an outdated service update and added two failing backend regression t
 The npm lockfile installed in a separate copy. npm audit reported no known vulnerabilities. The full suite passed 61 tests in nine files, ESLint and the production build passed, and the local production preview passed the remaining browser cases, including a two-tab conflict and a two-role workflow. Restored the standard development server. See testing.md for scope and limitations.
 
 Code0 notes are awaiting the author's input. The work in this entry was done with Codex. Do not attribute it to Code0. Phase 9 still requires verified assessment evidence and submission preparation.
+
+## Phase 9 — submission preparation
+
+Captured seven JPEG screenshots from the built React client on a temporary localhost preview backed by a separate MongoDB database. The images show the application with fictional seed data. The temporary administrator signed out and the preview was stopped. These screenshots illustrate application behavior only.
+
+Expanded the README with the problem, feature and permission tables, startup paths, screenshots, architecture, security tradeoffs and verification results. Added relationship, workflow and request diagrams, a Postman walkthrough, an interview rehearsal guide and an acceptance checklist. Updated Git exclusions for local source archives.
+
+The local repository remains unpublished. No remote, live deployment, actual assessment submission or Code0 activity is claimed. The author's genuine Code0 record and independent rehearsal remain outstanding. See submission-checklist.md before sharing.
