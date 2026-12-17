@@ -5,3 +5,4 @@ coverage/
 !.env.example
 *.log
 .cache/
+/server/.local/

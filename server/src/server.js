@@ -1,6 +1,38 @@
-import 'dotenv/config';
-import app from './app.js';
-const port = Number(process.env.PORT ?? 5000);
-app.listen(port, '127.0.0.1', () =>
-  console.log(`OpsDesk listening on http://127.0.0.1:${port}`),
-);
+import { once } from 'node:events';
+import { createApp } from './app.js';
+import { connectDatabase, disconnectDatabase } from './config/database.js';
+import { parseEnv } from './config/env.js';
+
+export async function start(source, stopLocalDb) {
+  let config;
+  try {
+    config = parseEnv(source);
+    await connectDatabase(config.MONGODB_URI);
+    const server = createApp(config).listen(config.PORT, '127.0.0.1');
+    await once(server, 'listening');
+    console.log(`OpsDesk listening on http://127.0.0.1:${config.PORT}`);
+    let stopping = false;
+    async function shutdown() {
+      if (stopping) return;
+      stopping = true;
+      const timer = setTimeout(() => server.closeAllConnections(), 5000);
+      await new Promise((resolve) => server.close(resolve));
+      clearTimeout(timer);
+      await disconnectDatabase();
+      await stopLocalDb?.();
+    }
+    process.once('SIGINT', shutdown);
+    process.once('SIGTERM', shutdown);
+  } catch (error) {
+    console.error(
+      !config
+        ? error.message
+        : error.code === 'EADDRINUSE'
+          ? 'API port in use'
+          : 'Startup failed. Check MongoDB connectivity and configuration.',
+    );
+    process.exitCode = 1;
+    await disconnectDatabase();
+    await stopLocalDb?.();
+  }
+}
