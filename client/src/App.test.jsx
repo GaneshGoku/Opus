@@ -5,6 +5,19 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { api, queries, sessionKey } from './services/api';
 import App from './App';
+vi.stubGlobal('matchMedia', () => ({
+  matches: false,
+  addEventListener() {},
+  removeEventListener() {},
+}));
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    disconnect() {}
+    unobserve() {}
+  },
+);
 
 afterEach(() => {
   cleanup();
@@ -41,6 +54,7 @@ it('prevents mismatched passwords reaching the server', async () => {
   queries.setQueryData(sessionKey, null);
   const post = vi.spyOn(api, 'post');
   open('/register');
+  await screen.findByLabelText('Full name');
   fill('Full name', 'Test Member');
   fill('Email address', 'test@example.test');
   fill('Password', 'example-password');
@@ -59,12 +73,117 @@ it('opens a member account then clears it on logout', async () => {
   vi.spyOn(api, 'post')
     .mockResolvedValueOnce({ data: { data: user } })
     .mockResolvedValueOnce({});
+  vi.spyOn(api, 'get').mockImplementation(async (path) => ({
+    data: {
+      data:
+        path === '/dashboard/summary'
+          ? {
+              status: {},
+              priority: {},
+              total: 0,
+              resolved: 0,
+              critical: 0,
+              active: 0,
+              meanResolutionMs: null,
+              trend: [],
+            }
+          : [],
+    },
+  }));
   open('/login');
+  await screen.findByLabelText('Email address');
   fill('Email address', user.email);
   fill('Password', 'example-password');
   fireEvent.click(screen.getByText('Sign in'));
-  expect(await screen.findByText(user.name)).toBeTruthy();
-  expect(screen.queryByText('Team members')).toBeNull();
+  expect(
+    await screen.findByText(user.name, {}, { timeout: 5000 }),
+  ).toBeTruthy();
+  expect(screen.queryByText('Team')).toBeNull();
   fireEvent.click(screen.getByText('Sign out'));
   expect(await screen.findByText('Welcome back')).toBeTruthy();
+});
+
+const reporter = { id: 'reporter', name: 'Test Member', role: 'MEMBER' };
+const service = { _id: 'svc', name: 'Example API', environment: 'STAGING' };
+const incident = {
+  _id: 'report',
+  incidentId: 'INC-EXAMPLE',
+  service,
+  reportedBy: { ...reporter, _id: reporter.id },
+  title: 'Slow responses',
+  description: 'Example API requests are slow.',
+  priority: 'HIGH',
+  status: 'OPEN',
+  category: 'APPLICATION',
+  environment: 'STAGING',
+  createdAt: '2026-12-15T12:00:00Z',
+  updatedAt: '2026-12-15T12:00:00Z',
+};
+function asMember(record = incident) {
+  queries.setQueryData(sessionKey, reporter);
+  const responses = {
+    '/services': [service],
+    '/incidents/report': record,
+    '/incidents/report/activities': [],
+  };
+  vi.spyOn(api, 'get').mockImplementation(async (path) => ({
+    data: { data: responses[path] },
+  }));
+}
+it('validates and submits a member report without admin fields and shows its details', async () => {
+  asMember();
+  const save = vi
+    .spyOn(api, 'request')
+    .mockResolvedValue({
+      data: { data: incident, message: 'Incident created' },
+    });
+  open('/incidents/new');
+  const button = await screen.findByText('Create incident');
+  expect(screen.queryByLabelText('Assign to')).toBeNull();
+  fireEvent.click(button);
+  expect(await screen.findByText('Choose a service')).toBeTruthy();
+  expect(save).not.toHaveBeenCalled();
+  fill('Incident title', incident.title);
+  fill('Description', incident.description);
+  fill('Service', service._id);
+  fill('Priority', 'HIGH');
+  fireEvent.click(button);
+  expect(await screen.findByText('Activity history')).toBeTruthy();
+  expect(save).toHaveBeenCalledWith({
+    url: '/incidents',
+    method: 'post',
+    data: {
+      title: incident.title,
+      description: incident.description,
+      service: 'svc',
+      category: 'APPLICATION',
+      environment: 'STAGING',
+      priority: 'HIGH',
+    },
+  });
+  expect(screen.getByText('Open')).toBeTruthy();
+  expect(screen.getByText('High')).toBeTruthy();
+  expect(screen.queryByText('Manage incident')).toBeNull();
+  expect(screen.queryByText('Update status')).toBeNull();
+  expect(screen.getByText('Edit incident')).toBeTruthy();
+});
+it('only shows assigned member actions during investigation and requires a summary', async () => {
+  asMember({
+    ...incident,
+    status: 'INVESTIGATING',
+    assignedTo: { _id: reporter.id, name: reporter.name },
+  });
+  open('/incidents/report');
+  await screen.findByLabelText('Next status');
+  expect(screen.queryByText('Edit incident')).toBeNull();
+  fill('Next status', 'RESOLVED');
+  fireEvent.click(screen.getByText('Resolve incident'));
+  expect(await screen.findByText('Enter a resolution summary')).toBeTruthy();
+});
+it('keeps service management controls out of the member view', async () => {
+  asMember();
+  open('/services');
+  expect(await screen.findByText(service.name)).toBeTruthy();
+  expect(screen.queryByText('New service')).toBeNull();
+  expect(screen.queryByText('Archive')).toBeNull();
 });
