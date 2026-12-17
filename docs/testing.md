@@ -1,9 +1,23 @@
-# Phase 1 checks · 17 December 2026
+# Verification · 17 December 2026
 
-npm run lint and npm run build passed. npm test passed 1/1 Supertest checks after allowing localhost connections. Future database tests must use isolated data. Clean setup and browser rendering remain unverified.
+Run `npm test` from the repository root. The latest run passed **38 tests in 6 files**. ESLint and the Vite production build also passed. npm reported zero vulnerabilities during the final dependency installation. No coverage percentage was measured.
 
-| ID | Feature | Preconditions | Steps | Expected | Actual | Status | Notes |
-|---|---|---|---|---|---|---|---|
-| 01 | Startup | npm run dev | GET / on 5173 | 200 | 200 | Pass | curl |
-| 02 | Proxy | Both apps running | GET /api/v1/missing on 5000 and 5173 | Matching JSON 404 | Matching JSON 404 | Pass | curl |
-| 03 | Rendering | Client running | Open home in browser | Branding and tagline | — | Pending | Visual check |
+- 10 configuration tests cover defaults, invalid settings and secret-safe errors.
+- 7 HTTP foundation tests cover availability, database disconnection, request limits, origin checks and error responses.
+- 16 authentication tests cover registration, authentication, password limits, cookies, role enforcement, deactivation and rate limits.
+- 1 bootstrap test runs the administrator script against temporary MongoDB, rejects repeated execution and production mode, then verifies admin sign-in and team access.
+- 4 React Testing Library tests cover protected routing, API recovery, password confirmation and sign-in/sign-out. These mock the HTTP client.
+
+Database integration tests launch independent temporary MongoDB instances. Never substitute a production URI. The first run may need network access to download MongoDB. Browser checks below used the development server. A separate live proxy exercise used a generated account in a temporary database.
+
+| ID  | Feature         | Preconditions               | Steps                                             | Expected                                    | Actual                                        | Status  | Notes                       |
+| --- | --------------- | --------------------------- | ------------------------------------------------- | ------------------------------------------- | --------------------------------------------- | ------- | --------------------------- |
+| 01  | Startup         | npm run dev                 | Open /                                            | Sign-in page                                | Rendered /login                               | Pass    | In-app browser              |
+| 02  | Health          | Local MongoDB running       | GET /api/v1/health via 5173                       | Status ok                                   | Status ok                                     | Pass    | curl                        |
+| 03  | Validation      | Registration open           | Submit empty form                                 | Field errors and focus                      | Name, email and password errors, name focused | Pass    | Browser                     |
+| 04  | Responsive form | Registration errors visible | Compare viewport and document widths              | No horizontal overflow                      | Matched at 1280 and 360 CSS pixels            | Pass    | Browser                     |
+| 05  | Cookies         | Isolated Vite and Express   | Register, read account, logout, read, login, read | 201, 200, 200, 401, 200, 200                | Matched                                       | Pass    | HTTP agent                  |
+| 06  | Browser sign-in | Local test member           | Register, refresh, sign out and back in           | Account restored, then cleared and restored | —                                             | Pending | Full manual browser cycle   |
+| 07  | Admin UI        | Development administrator   | Sign in and inspect team                          | Team visible only for admin                 | —                                             | Pending | API roles passed separately |
+
+Clean setup, external MongoDB, deployment and remaining feature workflows have not been verified.

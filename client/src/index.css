@@ -1,1 +1,255 @@
 @import 'tailwindcss';
+:root {
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  background: #0b1120;
+  color: #f8fafc;
+  color-scheme: dark;
+}
+button,
+a {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: 4px;
+}
+a {
+  color: #a5b4fc;
+  font-weight: 600;
+}
+a:hover {
+  text-decoration: underline;
+}
+p {
+  color: #a6b4cc;
+  line-height: 1.6;
+}
+h1,
+h2,
+.brand {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+h1 {
+  font-size: clamp(1.875rem, 3vw, 2.25rem);
+  line-height: 1.2;
+  margin-bottom: 0.6rem;
+}
+.auth {
+  display: grid;
+  grid-template-columns: 46% 1fr;
+  min-height: 100svh;
+}
+.intro {
+  background:
+    radial-gradient(ellipse at 18% 75%, #252958, transparent 62%), #111a30;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2rem, 5vw, 6rem);
+  border-right: 1px solid #293453;
+  display: flex;
+  flex-direction: column;
+}
+.intro:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#a5b4fc28 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(transparent 20%, black);
+}
+.brand,
+.brand span,
+.input,
+.primary,
+.account header,
+.account button,
+.team-row,
+small {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.brand {
+  font-size: 1.5rem;
+}
+.brand span {
+  background: #5855de;
+  border-radius: 11px;
+  padding: 8px;
+  color: white;
+}
+.story {
+  position: relative;
+  margin: auto 0;
+  padding: 4rem 0 clamp(12rem, 18vw, 22rem);
+}
+.eyebrow,
+small {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+  color: #99f6e4;
+}
+.story h2 {
+  font-size: clamp(2.7rem, 5vw, 6.2rem);
+  line-height: 1.04;
+  margin: 1rem 0 1.4rem;
+  letter-spacing: -0.06em;
+}
+.story h2 span {
+  color: #a5b4fc;
+}
+.story p:last-child {
+  max-width: 26rem;
+  font-size: 1.08rem;
+  color: #c0cbe0;
+}
+.signal {
+  position: absolute;
+  bottom: 3%;
+  left: 0;
+  width: 100%;
+  max-height: 39%;
+  pointer-events: none;
+}
+.center,
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  gap: 1rem;
+}
+.center {
+  min-height: 100svh;
+}
+.form-wrap {
+  width: min(100%, 25rem);
+}
+form {
+  margin-top: 2rem;
+  display: grid;
+  gap: 1.2rem;
+}
+label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 550;
+  margin-bottom: 0.5rem;
+}
+.input {
+  border: 1px solid #34425c;
+  background: #121c30;
+  border-radius: 10px;
+  color: #92a2bf;
+  padding: 0 0.9rem;
+}
+.input:focus-within {
+  border-color: #9398ff;
+  box-shadow: 0 0 0 3px #818cf827;
+}
+.input:has([aria-invalid='true']) {
+  border-color: #fb7185;
+}
+input {
+  color: #f8fafc;
+  min-width: 0;
+  flex: 1;
+  height: 3.15rem;
+}
+input:focus-visible {
+  outline: none;
+}
+.input button {
+  padding: 0.8rem;
+  margin-right: -0.8rem;
+}
+.input button:hover,
+.account button:hover {
+  color: white;
+}
+.primary {
+  background: #5753d9;
+  font-weight: 600;
+  justify-content: center;
+  padding: 0.9rem 1.5rem;
+  border-radius: 10px;
+  margin-top: 0.4rem;
+}
+.primary:hover {
+  background: #635fe8;
+}
+.error {
+  font-size: 0.88rem;
+  color: #fda4af;
+  margin-top: 0.45rem;
+}
+.switch {
+  text-align: center;
+  margin-top: 1.6rem;
+  font-size: 0.92rem;
+}
+.account {
+  max-width: 56rem;
+  margin: auto;
+  padding: 2rem 1.25rem;
+  overflow-wrap: anywhere;
+}
+.account header,
+.team-row {
+  justify-content: space-between;
+}
+.account button {
+  color: #b8c5de;
+}
+.card {
+  background: #121c30;
+  border: 1px solid #293753;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border-radius: 16px;
+  margin-top: 2rem;
+}
+.card h1,
+.card small {
+  margin-top: 1rem;
+}
+.card h2 {
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+.team-row {
+  border-top: 1px solid #293753;
+  padding: 1rem 0;
+  flex-wrap: wrap;
+}
+@media (max-width: 800px) {
+  .auth {
+    display: flex;
+    flex-direction: column;
+  }
+  .intro {
+    background: none;
+    border: 0;
+    padding: 1.5rem;
+    align-items: center;
+  }
+  .story,
+  .signal,
+  .intro:before {
+    display: none;
+  }
+  .panel {
+    padding: 1.5rem;
+    flex: 1;
+  }
+  .form-wrap {
+    padding-bottom: 2rem;
+  }
+}
