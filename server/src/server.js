@@ -1,3 +1,4 @@
+import { User } from './models/User.js';
 import { once } from 'node:events';
 import { createApp } from './app.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
@@ -8,6 +9,7 @@ export async function start(source, stopLocalDb) {
   try {
     config = parseEnv(source);
     await connectDatabase(config.MONGODB_URI);
+    await User.init();
     const server = createApp(config).listen(config.PORT, '127.0.0.1');
     await once(server, 'listening');
     console.log(`OpsDesk listening on http://127.0.0.1:${config.PORT}`);

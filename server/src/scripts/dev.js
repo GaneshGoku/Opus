@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
-import { mkdir } from 'node:fs/promises';
+import { startLocalDatabase } from './local-db.js';
 import { randomBytes } from 'node:crypto';
-import { resolve } from 'node:path';
+
 import { start } from '../server.js';
 
 // Explicit configuration always takes precedence over the local development database.
@@ -12,13 +12,7 @@ if (
 ) {
   await import('../start.js');
 } else {
-  const { MongoMemoryServer } = await import('mongodb-memory-server');
-  const dbPath = resolve('.local/mongo');
-  await mkdir(dbPath, { recursive: true });
-  const mongo = await MongoMemoryServer.create({
-    instance: { dbPath, ip: '127.0.0.1' },
-  });
-  console.log('Local development database: server/.local/mongo');
+  const mongo = await startLocalDatabase();
   await start(
     {
       ...process.env,

@@ -14,7 +14,8 @@
     "build": "npm run build -w client",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed:admin": "npm run seed:admin -w server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

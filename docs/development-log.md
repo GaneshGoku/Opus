@@ -7,3 +7,7 @@ Registry DNS and loopback restrictions required reruns outside the sandbox. Form
 ## Phase 2 — backend foundation
 
 Added startup validation, MongoDB connectivity, shutdown handling, protected request parsing, origin checks and a database-backed health endpoint. The development launcher uses a persistent local MongoDB process if no environment is configured. MongoDB Memory Server downloaded the Windows binary and started successfully. Tests use fresh temporary databases. Passed 17 tests, lint and the client build. No schema review or other Code0 activity recorded.
+
+## Phase 3 — authentication and authorization
+
+Added the User model, strict registration/login validation, bcrypt hashing, expiring JWT cookies, account lookup, role checks, team reads and a development-only administrator bootstrap command. Passed 33 backend tests and ESLint. The user model remains available for genuine Code0 schema review. Selected incident tests remain reserved.

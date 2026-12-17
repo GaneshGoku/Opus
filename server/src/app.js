@@ -1,3 +1,4 @@
+import { accountRoutes } from './routes/accounts.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -33,6 +34,7 @@ export function createApp(config) {
       data: { status: 'ok' },
     });
   });
+  app.use('/api/v1', accountRoutes(config));
   app.use(notFound);
   app.use(handleError);
   return app;

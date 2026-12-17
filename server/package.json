@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "node src/scripts/dev.js",
-    "start": "node src/start.js"
+    "start": "node src/start.js",
+    "seed:admin": "node src/scripts/seed-admin.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
