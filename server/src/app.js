@@ -1,4 +1,5 @@
 import { accountRoutes } from './routes/accounts.js';
+import { operationRoutes } from './routes/operations.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -35,6 +36,7 @@ export function createApp(config) {
     });
   });
   app.use('/api/v1', accountRoutes(config));
+  app.use('/api/v1', operationRoutes(config));
   app.use(notFound);
   app.use(handleError);
   return app;

@@ -25,6 +25,8 @@ function describe(error) {
   if (['encoding.unsupported', 'charset.unsupported'].includes(error.type))
     return [415, 'Unsupported encoding'];
   if (error.name === 'CastError') return [400, 'Invalid identifier'];
+  if (error.name === 'VersionError')
+    return [409, 'Record changed. Refresh before retrying.'];
   if (error.code === 11000) return [409, 'Resource already exists'];
   if (
     error.name === 'MongoServerSelectionError' ||

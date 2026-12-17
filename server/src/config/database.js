@@ -1,10 +1,18 @@
 import mongoose from 'mongoose';
+let supportsTransactions = false;
 
 export async function connectDatabase(uri) {
   await mongoose.connect(uri, {
     serverSelectionTimeoutMS: 5000,
     bufferCommands: false,
   });
+  const hello = await mongoose.connection.db.command({ hello: 1 });
+  supportsTransactions = Boolean(hello.setName || hello.msg === 'isdbgrid');
+}
+export function withDatabaseTransaction(work) {
+  return supportsTransactions
+    ? mongoose.connection.transaction(work)
+    : work(null);
 }
 export async function databaseReady() {
   if (mongoose.connection.readyState !== 1) return false;
