@@ -57,3 +57,7 @@ Captured seven JPEG screenshots from the built React client on a temporary local
 Expanded the README with the problem, feature and permission tables, startup paths, screenshots, architecture, security tradeoffs and verification results. Added relationship, workflow and request diagrams, a Postman walkthrough, an interview rehearsal guide and an acceptance checklist. Updated Git exclusions for local source archives.
 
 The local repository remains unpublished. No remote, live deployment, actual assessment submission or Code0 activity is claimed. The author's genuine Code0 record and independent rehearsal remain outstanding. See submission-checklist.md before sharing.
+
+## 18 December 2026 — Assessment documentation review
+
+Mapped the nine README requirements from the assessment email to repository sections. Documented the local demo seed and authenticated dashboard results. The public repository and 3–5 genuine Code0 examples remain pending. No application logic changed.

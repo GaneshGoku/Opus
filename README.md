@@ -10,7 +10,9 @@ OpsDesk helps a single engineering team manage manually reported incidents. A re
 
 _Local production build using the fictional development dataset. The figures come from MongoDB._
 
-## Problem and objectives
+## Features and functionality
+
+### Problem and objectives
 
 When incident reports are split between chats and spreadsheets, responders can miss who owns a critical problem or what the team tried last time. OpsDesk gives responders a searchable queue, explicit handoffs and a record of each decision. Managers can see workload and resolution time across services. Reporting starts with a person. OpsDesk has no access to cloud infrastructure.
 
@@ -165,9 +167,15 @@ On 17 December 2026, **61 automated tests passed across 9 files**. The [verifica
 
 Future work could add session revocation, notifications and indexed search for larger queues. These features are outside the current implementation.
 
-## Development record
+## AI development experience
 
-Codex assisted with implementation, testing and documentation. The [development log](docs/development-log.md) records milestones and [Code0 activity record](docs/code0-experience.md) is reserved for genuine extension use. Code0 evidence is pending.
+### Code0
+
+Pending author verification. The [activity record](docs/code0-experience.md) is a worksheet. No Code0 activity has been verified yet.
+
+### Other development assistance
+
+Codex assisted with implementation, testing and documentation. The [development log](docs/development-log.md) records the changes and verification results.
 
 **Author** · Ganesh Sonwane
 

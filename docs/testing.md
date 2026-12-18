@@ -1,5 +1,13 @@
 # Verification · 17 December 2026
 
+## Local demo data check
+
+The local workspace initially contained one member and no services, incidents or activities. The empty chart matched the database. The development seed added an administrator, three fictional members, five services and twenty incidents. Administrator login and the team request both returned HTTP 200. The team response still included Test Operator.
+
+The 30-day dashboard summary returned HTTP 200 with four open, four investigating, seven resolved and five closed reports. The dashboard groups resolved and closed reports together, so the cards showed eight active and twelve resolved. Two critical incidents were active. These figures describe the initial sample data and change as reports are edited.
+
+## Automated and manual checks
+
 Run `npm test` from the repository root. The latest run passed **61 tests in 9 files**. ESLint and the Vite production build also passed. npm reported zero vulnerabilities during the final dependency installation. No coverage percentage was measured.
 
 - 10 configuration tests cover defaults, invalid settings and secret-safe errors.

@@ -4,7 +4,21 @@
 
 **Assessment deadline** · 20 December 2026, 2:26 PM IST
 
-**Local review** · 17 December 2026
+**Documentation review** · 18 December 2026
+
+## README review against the assessment email
+
+| Email item                                   | Evidence                                                                                   | Status                          |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------- |
+| 1. Name and description                      | [OpsDesk overview](../README.md)                                                           | Present                         |
+| 2. Features and functionality                | [Workflows](../README.md#features-and-functionality) and [roles](../README.md#permissions) | Present                         |
+| 3. Technologies                              | [MERN stack and dependencies](../README.md#architecture-and-data)                          | Present                         |
+| 4. Architecture                              | [Architecture and data](../README.md#architecture-and-data)                                | Present                         |
+| 5–6. Installation and startup                | [Local setup](../README.md#run-locally)                                                    | Present                         |
+| 7. Screenshots or demo                       | [Screenshots](../README.md#screenshots) and [walkthrough](../README.md#demo-walkthrough)   | Present                         |
+| 8–9. Code0 experience and 3–5 specific tasks | [Code0](../README.md#code0)                                                                | Awaiting genuine activity notes |
+
+For each completed task, add a short paragraph directly under Code0 in the README. Name the problem and file, describe the extension's advice, explain the decision, and give the independent check and observed outcome. Keep supporting details in the activity record. Remove unused worksheet sections before publishing.
 
 This is a local submission candidate. The [project specification](project-specification.md) requires genuine Code0 activity evidence and independent understanding. Both depend on the author.
 
@@ -32,9 +46,9 @@ This is a local submission candidate. The [project specification](project-specif
 - [ ] Supply 3–5 genuine Code0 activity records. The reserved activities are architecture review, schema review, incident API work, debugging or refactoring, and automated tests. Include the actual prompts, suggestions, files, dates, decisions, verification and outcomes. Redact secrets from evidence.
 - [ ] Reconcile any follow-up changes with the [development log](development-log.md). Rerun lint, tests and build if the code changes. Update the activity status in the README and regenerate the archive after adding evidence.
 - [ ] Rehearse the demo with a separate member account. Be ready to explain why a stale edit returns 409, which users can reopen a closed report and what standalone MongoDB cannot guarantee.
-- [ ] Review the repository and choose its visibility before publishing. No remote URL, deployment link or public repository is claimed here.
-- [ ] If submitting a GitHub link, confirm the evaluator can access it and check the rendered README images and diagrams. A source ZIP omits Git history. Retain the original checkout for commit history.
-- [ ] Submit through the assessment channel before the deadline. Deployment is optional. Only include a verified live URL.
+- [ ] Review tracked files and Git history for private information, secrets and assessment correspondence. Keep local credentials and databases private. Publish the reviewed project to a **public GitHub repository**.
+- [ ] Open the repository while signed out. Verify the latest commit, README, screenshots, diagrams and links. A source ZIP cannot replace the required public URL.
+- [ ] Share the public repository URL within 72 hours of receipt. Verify the original message timestamp. The supplied email contains a submission placeholder. Reply in the original thread unless a separate submission link was provided. A hosted demo is optional.
 
 ## Local release checks
 
