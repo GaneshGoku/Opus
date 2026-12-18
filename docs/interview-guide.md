@@ -68,3 +68,10 @@ npm test -- client/src/App.test.jsx
 ```
 
 Before the interview, try explaining one request, one failed test and one remaining limitation without reading the guide. Then open the corresponding implementation to check the explanation.
+
+## Trace an unassigned report
+
+1. **Why does the browser send a string?** An omitted filter means every assignee. The explicit query value `unassigned` selects records without an owner. The listing validator accepts this special value alongside valid IDs. Assignment writes use an ID or null.
+2. **Why does the count match the table?** The list service uses the same MongoDB conditions for the aggregation and the count. Only the rows are sorted and paginated. A secondary sort on `_id` breaks ties.
+3. **How can a populated queue appear empty?** An archive in another session can remove the last item on page two. The next response reports one page. The UI replaces the stale page in the URL and retains the current filters.
+4. **What does the search delay cost?** The input updates immediately. Waiting 300 ms reduces intermediate requests at the cost of a brief delay before results change. It does not change the cost of a single substring query.

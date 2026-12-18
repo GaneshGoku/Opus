@@ -1,4 +1,19 @@
-# Verification · 17 December 2026
+# Verification
+
+## Queue regressions
+
+On 18 December 2026, lint and the production build succeeded and **65 tests passed in 9 files**. Run `npm test` at the root to reproduce the suite.
+
+| Check             | Before                                                                    | Verified outcome                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Assignee selector | The accessible option label was lowercase.                                | Unassigned sends the lowercase query value. Reset clears it before a priority filter is applied.                                    |
+| Rapid search      | Three rapid edits triggered intermediate queries.                         | Only the initial request and the completed search are observed.                                                                     |
+| Stale page        | A simulated page two response with one available page hid a valid result. | The client requests the first page with both filters retained and shows the incident.                                               |
+| Assignment API    | Previously checked with a temporary script.                               | An authenticated member can page through sorted unassigned records, combine priority, select an owner and get a valid empty result. |
+
+The three client tests use mocked HTTP responses. The API test uses a temporary MongoDB instance. The stale page scenario simulates the response after removal. A live two-browser archive was not repeated.
+
+## Baseline · 17 December 2026
 
 ## Local demo data check
 
@@ -8,7 +23,7 @@ The 30-day dashboard summary returned HTTP 200 with four open, four investigatin
 
 ## Automated and manual checks
 
-Run `npm test` from the repository root. The latest run passed **61 tests in 9 files**. ESLint and the Vite production build also passed. npm reported zero vulnerabilities during the final dependency installation. No coverage percentage was measured.
+Run `npm test` from the repository root. The baseline run passed **61 tests in 9 files**. ESLint and the Vite production build also passed. npm reported zero vulnerabilities during the final dependency installation. No coverage percentage was measured.
 
 - 10 configuration tests cover defaults, invalid settings and secret-safe errors.
 - 7 HTTP foundation tests cover availability, database disconnection, request limits, origin checks and error responses.

@@ -65,3 +65,7 @@ Mapped the nine README requirements from the assessment email to repository sect
 ## 18 December 2026 — Public repository and assignment filter
 
 Confirmed the [public GitHub repository](https://github.com/GaneshGoku/Opus) and reviewed the OpsDesk CodeZero session. The approved filter changed the UI, query validation and MongoDB matching. The debugging and test proposals remain open. Release checks passed, including the separate query exercise described in [testing](testing.md#filter-verification). Local extension metadata stays outside Git. Repository publication and sending the assessment email are separate steps.
+
+## 18 December 2026 — Follow-up on the CodeZero review
+
+Linked seven author-supplied screenshot excerpts to the [activity record](code0-experience.md). CodeZero supplied the debugging findings and test plan. Codex added regression tests and fixed the selector label, request timing and out-of-range page handling. The three new client checks failed before the fixes. The final suite passed 65 tests in nine files, including the new MongoDB integration case. Lint and the production build passed. No database migration or new dependency was required.

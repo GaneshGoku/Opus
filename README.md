@@ -77,6 +77,10 @@ Both commands require development mode. They target the bundled database or a pl
 4. Reopen the incident. Its current resolution clears, the prior summary stays in history and the active count returns to eight.
 5. Open **Team** or **Services** to inspect workloads. Sign out and use a registered member account to compare permissions.
 
+### Try the incident queue
+
+Select **Unassigned** and **High** to find urgent reports without an owner. If the queue is empty, create a high-priority report without assigning it. Copy the filtered URL to reopen the same view while signed in. Assign the report as an administrator and refresh the filtered view. The report leaves that queue and remains available under **All assignees**. Use **Reset** to clear the filters.
+
 ### Permissions
 
 | Action                                                                | Member                               | Administrator           |
@@ -146,7 +150,7 @@ Use the MongoDB ID for path parameters and the incident code for search. The [AP
 
 ## Tests and commands
 
-On 17 December 2026, **61 automated tests passed across 9 files**. The [verification record](docs/testing.md) also documents 19 manual and integration checks. ESLint, the production client build and the clean-install check passed. Tests start their own temporary databases. They do not require the development server.
+On 18 December 2026, **65 automated tests passed across 9 files**. The [queue regression checks](docs/testing.md#queue-regressions) cover assignment, search timing and recovery from a stale page. The [verification record](docs/testing.md) also documents 19 manual and integration checks. ESLint, the production client build and the clean-install check passed. Tests start their own temporary databases. They do not require the development server.
 
 | Command                                | Purpose                                                |
 | -------------------------------------- | ------------------------------------------------------ |
@@ -171,15 +175,15 @@ Future work could add session revocation, notifications and indexed search for l
 
 ### Code0
 
-I used CodeZero in VS Code with Codex as the provider. The [activity record](docs/code0-experience.md) separates the extension’s suggestions from follow-up validation.
+I used CodeZero in VS Code with Codex as the provider. The [activity record and seven screenshot excerpts](docs/code0-experience.md) show the review, approved implementation and proposed tests. Codex subsequently implemented the search and pagination fixes and added four regression tests.
 
 | Task                 | How CodeZero helped                                                                                           | Outcome                                                                                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Architecture review  | Traced incident creation from React to MongoDB and identified shared reference checks in the catalog service. | The review clarified where the API checks an active service and assignee. The service boundaries stayed unchanged.                                    |
 | Database review      | Examined unique indexes and how archived services retain their names.                                         | The service name remains reserved after archival. Additional indexes were deferred pending query measurements.                                        |
 | Unassigned incidents | Implemented the approved change to the React selector, Zod query schema and MongoDB filter.                   | Selecting **Unassigned** sends `assignedTo=unassigned`. An isolated database check confirmed it combines with priority and excludes archived reports. |
-| Debugging            | Reviewed pagination when the last result on a page disappears.                                                | Recorded a potential empty-page issue for reproduction. No fix was applied.                                                                           |
-| Test planning        | Compared existing tests with the new filtering behavior.                                                      | Proposed API and UI checks for empty results and filter reset. These remain a plan, outside the 61 passing tests.                                     |
+| Debugging            | Identified per-keystroke requests and empty results on outdated pages.                                        | Regression tests reproduced both issues. Search now waits 300 ms after typing stops, and the queue recovers the last available page.                  |
+| Test planning        | Compared existing tests with the new filtering behavior.                                                      | The follow-up tests exercise empty results, sorting, pagination, filter reset and combined priority and assignment filters.                           |
 
 ### Other development assistance
 
