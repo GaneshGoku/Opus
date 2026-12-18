@@ -1,4 +1,5 @@
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { Search, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   priorities,
@@ -14,11 +15,36 @@ import IncidentTable from '../components/IncidentTable';
 export default function Incidents() {
   const [params, setParams] = useSearchParams();
   const query = Object.fromEntries(params);
+  const [draft, setDraft] = useState(null);
+  const search = draft ?? query.search ?? '';
+  useEffect(() => {
+    if (draft === null) return;
+    const timer = setTimeout(() => {
+      const next = new URLSearchParams(params);
+      next.delete('page');
+      if (draft) next.set('search', draft);
+      else next.delete('search');
+      setParams(next, { replace: true });
+      setDraft(null);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [draft, params, setParams]);
   const user = useUser();
   const admin = user.role === 'ADMIN';
   const services = useResource('/services');
   const people = useResource('/users/assignable', {}, admin);
   const incidents = useResource('/incidents', query);
+  const pagination = incidents.data?.pagination;
+  if (
+    incidents.isSuccess &&
+    pagination &&
+    pagination.page > Math.max(1, pagination.totalPages)
+  ) {
+    const next = new URLSearchParams(params);
+    if (pagination.totalPages > 1) next.set('page', pagination.totalPages);
+    else next.delete('page');
+    return <Navigate replace to={{ search: next.toString() }} />;
+  }
   function change(key, value) {
     const next = new URLSearchParams(params);
     if (key !== 'page') next.delete('page');
@@ -46,7 +72,7 @@ export default function Incidents() {
       'assignedTo',
       'All assignees',
       [
-        'unassigned',
+        { _id: 'unassigned', name: 'Unassigned' },
         ...(admin
           ? people.data?.data || []
           : [{ _id: user.id, name: 'Assigned to me' }]),
@@ -72,8 +98,8 @@ export default function Incidents() {
               maxLength={120}
               aria-label="Search incidents"
               placeholder="Search title or incident ID"
-              value={query.search || ''}
-              onChange={(e) => change('search', e.target.value)}
+              value={search}
+              onChange={(e) => setDraft(e.target.value)}
             />
           </div>
           {filters.map(([key, name, items]) => (
@@ -113,7 +139,13 @@ export default function Incidents() {
             <option value="desc">Descending</option>
             <option value="asc">Ascending</option>
           </select>
-          <button className="btn" onClick={() => setParams({})}>
+          <button
+            className="btn"
+            onClick={() => {
+              setDraft(null);
+              setParams({}, { replace: true });
+            }}
+          >
             <RotateCcw size={15} />
             Reset
           </button>

@@ -413,3 +413,41 @@ it('rejects invalid or outdated service revisions without archiving the service'
     'New details',
   );
 });
+
+it('paginates unassigned incidents and combines priority with assignment', async () => {
+  const search = 'Queue ownership regression';
+  const first = await report({ title: search + ' A', priority: 'HIGH' });
+  const second = await report({ title: search + ' B', priority: 'LOW' });
+  const owned = await report(
+    { title: search + ' C', assignedTo: assignee.id },
+    admin,
+  );
+  const list = async (extra = {}) =>
+    (
+      await reporter
+        .call('get', incidents)
+        .query({
+          search,
+          assignedTo: 'unassigned',
+          sortBy: 'title',
+          sortOrder: 'asc',
+          limit: 1,
+          ...extra,
+        })
+        .expect(200)
+    ).body;
+  const result = await list();
+  expect(result.pagination).toEqual({
+    page: 1,
+    total: 2,
+    limit: 1,
+    totalPages: 2,
+  });
+  expect(result.data[0]._id).toBe(first._id);
+  expect((await list({ page: 2 })).data[0]._id).toBe(second._id);
+  expect((await list({ priority: 'HIGH' })).pagination.total).toBe(1);
+  expect((await list({ assignedTo: assignee.id })).data[0]._id).toBe(owned._id);
+  const empty = await list({ priority: 'CRITICAL' });
+  expect(empty.data).toEqual([]);
+  expect(empty.pagination.total).toBe(0);
+});

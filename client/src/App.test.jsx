@@ -211,11 +211,9 @@ it('sends the original revision and keeps unsaved changes when a conflict refres
   open('/incidents/report/edit');
   await screen.findByLabelText('Incident title');
   fill('Incident title', 'My unsaved edit');
-  const save = vi
-    .spyOn(api, 'request')
-    .mockRejectedValueOnce({
-      response: { status: 409, data: { message: 'Conflicting edit' } },
-    });
+  const save = vi.spyOn(api, 'request').mockRejectedValueOnce({
+    response: { status: 409, data: { message: 'Conflicting edit' } },
+  });
   api.get.mockImplementation(async (path) => ({
     data: {
       data:
@@ -234,4 +232,61 @@ it('sends the original revision and keeps unsaved changes when a conflict refres
   });
   expect(screen.getByLabelText('Incident title').value).toBe('My unsaved edit');
   expect(screen.getByText('Save changes').disabled).toBe(true);
+});
+
+function openQueue(path = '/incidents') {
+  queries.setQueryData(sessionKey, reporter);
+  const requests = [];
+  vi.spyOn(api, 'get').mockImplementation(async (url, { params }) => {
+    if (url !== '/incidents') return { data: { data: [] } };
+    requests.push(params);
+    const page = Number(params.page || 1);
+    const matches = params.priority === 'HIGH' || params.search === 'latency';
+    return {
+      data: {
+        data: matches && page === 1 ? [incident] : [],
+        pagination: {
+          page,
+          total: matches ? 1 : 0,
+          totalPages: matches ? 1 : 0,
+        },
+      },
+    };
+  });
+  open(path);
+  return requests;
+}
+it('filters by Unassigned and resets the queue and URL parameters', async () => {
+  const requests = openQueue();
+  await screen.findByText('No incidents yet');
+  expect(screen.getByRole('option', { name: 'Unassigned' }).value).toBe(
+    'unassigned',
+  );
+  fill('All assignees', 'unassigned');
+  await screen.findByText('No matching incidents');
+  expect(requests.at(-1)).toEqual({ assignedTo: 'unassigned' });
+  fireEvent.click(screen.getByText('Reset'));
+  await screen.findByText('No incidents yet');
+  expect(screen.getByLabelText('All assignees').value).toBe('');
+  fill('All priorities', 'HIGH');
+  await screen.findByText(incident.title);
+  expect(requests.at(-1)).toEqual({ priority: 'HIGH' });
+});
+it('requests only the completed search after rapid typing', async () => {
+  const requests = openQueue();
+  await screen.findByText('No incidents yet');
+  for (const term of ['lat', 'late', 'latency']) fill('Search incidents', term);
+  await screen.findByText(incident.title);
+  expect(requests).toEqual([{}, { search: 'latency' }]);
+});
+it('recovers a stale queue page while retaining filters', async () => {
+  const requests = openQueue(
+    '/incidents?priority=HIGH&assignedTo=unassigned&page=2',
+  );
+  await screen.findByText(incident.title);
+  expect(requests.at(-1)).toEqual({
+    priority: 'HIGH',
+    assignedTo: 'unassigned',
+  });
+  expect(screen.queryByText('No matching incidents')).toBeNull();
 });
