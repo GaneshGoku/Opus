@@ -79,7 +79,7 @@ export const listing = z.strictObject({
   category: category.optional(),
   environment: environment.optional(),
   service: id.optional(),
-  assignedTo: id.optional(),
+  assignedTo: z.union([id, z.literal('unassigned')]).optional(),
   sortBy: z
     .enum([
       'createdAt',

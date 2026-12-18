@@ -171,7 +171,15 @@ Future work could add session revocation, notifications and indexed search for l
 
 ### Code0
 
-Pending author verification. The [activity record](docs/code0-experience.md) is a worksheet. No Code0 activity has been verified yet.
+I used CodeZero in VS Code with Codex as the provider. The [activity record](docs/code0-experience.md) separates the extension’s suggestions from follow-up validation.
+
+| Task                 | How CodeZero helped                                                                                           | Outcome                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture review  | Traced incident creation from React to MongoDB and identified shared reference checks in the catalog service. | The review clarified where the API checks an active service and assignee. The service boundaries stayed unchanged.                                    |
+| Database review      | Examined unique indexes and how archived services retain their names.                                         | The service name remains reserved after archival. Additional indexes were deferred pending query measurements.                                        |
+| Unassigned incidents | Implemented the approved change to the React selector, Zod query schema and MongoDB filter.                   | Selecting **Unassigned** sends `assignedTo=unassigned`. An isolated database check confirmed it combines with priority and excludes archived reports. |
+| Debugging            | Reviewed pagination when the last result on a page disappears.                                                | Recorded a potential empty-page issue for reproduction. No fix was applied.                                                                           |
+| Test planning        | Compared existing tests with the new filtering behavior.                                                      | Proposed API and UI checks for empty results and filter reset. These remain a plan, outside the 61 passing tests.                                     |
 
 ### Other development assistance
 

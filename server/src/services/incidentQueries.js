@@ -19,9 +19,11 @@ export async function listIncidents({
   ...filters
 }) {
   const match = { ...filters, isArchived: false };
+  if (filters.assignedTo === 'unassigned') match.assignedTo = null;
   // Aggregation does not cast string IDs like a Mongoose find query does.
   for (const key of ['service', 'assignedTo']) {
-    if (filters[key]) match[key] = new mongoose.Types.ObjectId(filters[key]);
+    if (filters[key] && filters[key] !== 'unassigned')
+      match[key] = new mongoose.Types.ObjectId(filters[key]);
   }
   if (search) {
     const literal = new RegExp(RegExp.escape(search), 'i');

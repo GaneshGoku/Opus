@@ -61,3 +61,7 @@ The local repository remains unpublished. No remote, live deployment, actual ass
 ## 18 December 2026 — Assessment documentation review
 
 Mapped the nine README requirements from the assessment email to repository sections. Documented the local demo seed and authenticated dashboard results. The public repository and 3–5 genuine Code0 examples remain pending. No application logic changed.
+
+## 18 December 2026 — Public repository and assignment filter
+
+Confirmed the [public GitHub repository](https://github.com/GaneshGoku/Opus) and reviewed the OpsDesk CodeZero session. The approved filter changed the UI, query validation and MongoDB matching. The debugging and test proposals remain open. Release checks passed, including the separate query exercise described in [testing](testing.md#filter-verification). Local extension metadata stays outside Git. Repository publication and sending the assessment email are separate steps.

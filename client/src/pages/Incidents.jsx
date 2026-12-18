@@ -45,7 +45,12 @@ export default function Incidents() {
     [
       'assignedTo',
       'All assignees',
-      admin ? people.data?.data : [{ _id: user.id, name: 'Assigned to me' }],
+      [
+        'unassigned',
+        ...(admin
+          ? people.data?.data || []
+          : [{ _id: user.id, name: 'Assigned to me' }]),
+      ],
     ],
     ['category', 'All categories', categories],
     ['environment', 'All environments', environments],

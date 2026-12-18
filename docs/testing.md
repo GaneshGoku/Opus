@@ -65,3 +65,7 @@ The browser exercised the Vite production build on localhost port 5174 with a se
 | 19  | Clean installation | Temporary copy of commit 6e8bcab | Run npm run setup, npm run build and npm audit             | Lockfile installs, build succeeds                   | Passed, zero known vulnerabilities reported                                          | Pass   | MongoDB binary postinstall skipped for this copy. The working project used the previously downloaded binary for integration tests. |
 
 The security review covered cookie configuration, origin checks, role enforcement, input validation, password-hash exclusion, cache isolation, secret handling and dependency audit results. This was a scoped development review. The local database has no access controls beyond host binding. A copied JWT remains usable until expiration unless the user becomes inactive. Standalone database activity writes are not atomic. See architecture.md for details.
+
+## Filter verification
+
+On 18 December 2026 the release check passed lint, all 61 existing tests in nine files and the production build. A separate one-off check used the listing validator and query service against a temporary MongoDB database. Four fixtures included one archived report. With a page size of one, the totals were three visible reports, two unassigned, one unassigned with HIGH priority and one assigned to the selected user. The validator rejected an invalid assignee. The check omitted absent query keys and used distinct incident IDs. It did not exercise browser interactions or add tests to the suite.

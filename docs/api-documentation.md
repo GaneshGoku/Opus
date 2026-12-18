@@ -90,7 +90,9 @@ Assign an active member with the assign endpoint. As that assignee or an adminis
 
 `GET /api/v1/incidents?status=OPEN&priority=HIGH&page=1&limit=10`
 
-Optional filters are status, priority, category, environment, service ID, assignedTo ID and search (literal substring of title or incidentId). Allowed sortBy fields are createdAt (default), updatedAt, incidentId, title, priority and status. sortOrder accepts asc or desc (default). Priority descending starts with CRITICAL. Page defaults to 1 and limit defaults to 10, maximum 100. The list omits description and resolutionSummary. Read the detail endpoint to obtain them.
+`GET /api/v1/incidents?assignedTo=unassigned&priority=HIGH` returns non-archived high-priority reports without an owner. Omit `assignedTo` to include all owners. Assignment writes still use a user ID or JSON null.
+
+Optional filters are status, priority, category, environment, service ID, assignedTo (user ID or `unassigned`) and search (literal substring of title or incidentId). Allowed sortBy fields are createdAt (default), updatedAt, incidentId, title, priority and status. sortOrder accepts asc or desc (default). Priority descending starts with CRITICAL. Page defaults to 1 and limit defaults to 10, maximum 100. The list omits description and resolutionSummary. Read the detail endpoint to obtain them.
 
 Example empty response
 
